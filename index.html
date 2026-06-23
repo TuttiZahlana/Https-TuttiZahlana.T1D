@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Insulin Pen Clicker</title>
+<style>
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI";
+    display: flex;
+    height: 100vh;
+  }
+
+  #game {
+    flex: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  #pen {
+    width: 300px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  #pen:active {
+    transform: scale(0.9);
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-size: 3rem;
+    text-shadow: 0 0 10px #0ff;
+  }
+
+  #upgrades {
+    flex: 1;
+    background: #111;
+    padding: 20px;
+    overflow-y: auto;
+    border-left: 2px solid #333;
+  }
+
+  .upgrade {
+    background: #1a1a1a;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Soft white glow animation */
+  .upgrade.bought {
+    box-shadow: 0 0 15px 5px rgba(255,255,255,0.6);
+    transition: box-shadow 0.6s ease-out;
+  }
+
+  .upgrade img {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h1>Insulin Pen Clicker</h1>
+
+  <!-- MAIN CLICKER IMAGE -->
+  <img id="pen" src="LANTUS_URL_HERE" alt="Insulin Pen">
+
+  <h2 id="count">Clicks: 0</h2>
+
+  <!-- CLICK SOUND -->
+  <audio id="clickSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7b4e0e3c7d.mp3?filename=click-124467.mp3"></audio>
+</div>
+
+<div id="upgrades">
+  <h2>Upgrades</h2>
+
+  <div class="upgrade" id="lancet">
+    <img src="LANCET_URL_HERE">
+    <div>
+      <h3>Lancet</h3>
+      <p>+1 click power — $10</p>
+    </div>
+  </div>
+
+  <div class="upgrade" id="baqsimi">
+    <img src="BAQSIMI_URL_HERE">
+    <div>
+      <h3>Baqsimi</h3>
+      <p>Auto-click every 3s — $30</p>
+    </div>
+  </div>
+
+  <div class="upgrade" id="penneedle">
+    <img src="PEN_NEEDLE_URL_HERE">
+    <div>
+      <h3>Pen Needle</h3>
+      <p>+3 click power — $75</p>
+    </div>
+  </div>
+
+  <div class="upgrade" id="ketones">
+    <img src="KETONES_URL_HERE">
+    <div>
+      <h3>Ketone Strips</h3>
+      <p>Auto-click every 1.5s — $150</p>
+    </div>
+  </div>
+
+  <div class="upgrade" id="alcohol">
+    <img src="ALCOHOL_WIPE_URL_HERE">
+    <div>
+      <h3>Alcohol Wipe</h3>
+      <p>+10 click power — $300</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let clicks = 0;
+let clickPower = 1;
+let autoClickRate = 0;
+
+const countEl = document.getElementById("count");
+const pen = document.getElementById("pen");
+const clickSound = document.getElementById("clickSound");
+
+pen.onclick = () => {
+  clicks += clickPower;
+  clickSound.currentTime = 0;
+  clickSound.play();
+  updateCount();
+};
+
+function updateCount() {
+  countEl.textContent = "Clicks: " + Math.floor(clicks);
+}
+
+function buyUpgrade(id, cost, power, rate) {
+  if (clicks >= cost) {
+    clicks -= cost;
+    clickPower += power;
+    autoClickRate += rate;
+
+    const el = document.getElementById(id);
+    el.classList.add("bought");
+    setTimeout(() => el.classList.remove("bought"), 600);
+
+    updateCount();
+  }
+}
+
+document.getElementById("lancet").onclick = () => buyUpgrade("lancet", 10, 1, 0);
+document.getElementById("baqsimi").onclick = () => buyUpgrade("baqsimi", 30, 0, 0.33);
+document.getElementById("penneedle").onclick = () => buyUpgrade("penneedle", 75, 3, 0);
+document.getElementById("ketones").onclick = () => buyUpgrade("ketones", 150, 0, 0.66);
+document.getElementById("alcohol").onclick = () => buyUpgrade("alcohol", 300, 10, 0);
+
+setInterval(() => {
+  clicks += autoClickRate;
+  updateCount();
+}, 1000);
+</script>
+
+</body>
+</html>
